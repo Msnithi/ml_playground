@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ML_Bytes Cosine Similarity Playground</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      background:#0b0f17;
+      color:white;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:30px;
+    }
+
+    .container{
+      width:900px;
+      background:#111827;
+      border:1px solid #1f2937;
+      border-radius:20px;
+      padding:30px;
+      box-shadow:0 0 25px rgba(0,255,255,0.08);
+    }
+
+    h1{
+      text-align:center;
+      color:#00ffe5;
+      margin-bottom:10px;
+      font-size:38px;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:#9ca3af;
+      margin-bottom:30px;
+    }
+
+    .section{
+      margin-bottom:28px;
+      background:#0f172a;
+      border-radius:14px;
+      padding:20px;
+      border:1px solid #1e293b;
+    }
+
+    .section h2{
+      color:#38bdf8;
+      margin-bottom:15px;
+      font-size:22px;
+    }
+
+    textarea{
+      width:100%;
+      background:#020617;
+      color:white;
+      border:1px solid #334155;
+      border-radius:10px;
+      padding:14px;
+      margin-bottom:14px;
+      resize:none;
+      font-size:16px;
+    }
+
+    button{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:12px;
+      background:linear-gradient(90deg,#00ffe5,#00b7ff);
+      color:black;
+      font-size:18px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    button:hover{
+      transform:scale(1.01);
+      opacity:0.92;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+    }
+
+    table th,
+    table td{
+      border:1px solid #334155;
+      padding:12px;
+      text-align:center;
+    }
+
+    table th{
+      background:#0f172a;
+      color:#00ffe5;
+    }
+
+    .vector-box{
+      background:#020617;
+      border:1px solid #334155;
+      border-radius:12px;
+      padding:15px;
+      margin-top:10px;
+      color:#7dd3fc;
+      font-size:17px;
+      overflow-x:auto;
+    }
+
+    .meter-container{
+      margin-top:20px;
+    }
+
+    .meter-label{
+      margin-bottom:8px;
+      color:#cbd5e1;
+    }
+
+    .meter{
+      width:100%;
+      height:28px;
+      background:#1e293b;
+      border-radius:20px;
+      overflow:hidden;
+      border:1px solid #334155;
+    }
+
+    .meter-fill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,#00ff99,#00b7ff);
+      transition:1s;
+    }
+
+    .score{
+      margin-top:14px;
+      font-size:24px;
+      color:#00ffe5;
+      font-weight:bold;
+    }
+
+    .meaning{
+      margin-top:10px;
+      color:#cbd5e1;
+      font-size:18px;
+    }
+
+    .footer{
+      margin-top:20px;
+      text-align:center;
+      color:#64748b;
+      font-size:14px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>ML_Bytes Playground</h1>
+
+    <div class="subtitle">
+      Cosine Similarity + Embeddings Intuition
+    </div>
+
+    <!-- INPUT SECTION -->
+
+    <div class="section">
+
+      <h2>Input Sentences</h2>
+
+      <textarea id="sentence1" rows="3" placeholder="Enter first sentence..."></textarea>
+
+      <textarea id="sentence2" rows="3" placeholder="Enter second sentence..."></textarea>
+
+      <button onclick="compareSentences()">
+        Compare Similarity
+      </button>
+
+    </div>
+
+    <!-- TOKEN TABLE -->
+
+    <div class="section">
+
+      <h2>Token Comparison Table</h2>
+
+      <table id="tokenTable">
+
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Sentence 1</th>
+            <th>Sentence 2</th>
+          </tr>
+        </thead>
+
+        <tbody>
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- VECTOR DISPLAY -->
+
+    <div class="section">
+
+      <h2>Vector Representation</h2>
+
+      <div class="vector-box" id="vectorDisplay">
+        Vectors will appear here...
+      </div>
+
+    </div>
+
+    <!-- SIMILARITY -->
+
+    <div class="section">
+
+      <h2>Cosine Similarity Meter</h2>
+
+      <div class="meter-container">
+
+        <div class="meter-label">
+          Similarity Score
+        </div>
+
+        <div class="meter">
+          <div class="meter-fill" id="meterFill"></div>
+        </div>
+
+        <div class="score" id="scoreText">
+          0.00
+        </div>
+
+        <div class="meaning" id="meaningText">
+          Enter sentences to compare.
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- VECTOR VISUALIZATION -->
+
+    <div class="section">
+
+    <h2>2D Vector Visualization</h2>
+
+        <canvas id="vectorCanvas"
+            width="500"
+            height="500"
+            style="
+                background:#020617;
+                border-radius:12px;
+                border:1px solid #334155;
+            ">
+        </canvas>
+
+        <div class="meaning" id="thetaText">
+            θ = 0°
+        </div>
+
+    </div>
+
+    <div class="footer">
+      Built by ML_Bytes
+    </div>
+
+  </div>
+
+  <script>
+
+    let theta = Math.acos(similarity) * (180 / Math.PI);
+
+    function preprocess(text){
+      return text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .split(/\s+/)
+        .filter(word => word.length > 0);
+    }
+
+    function createFrequencyMap(words){
+
+      const freq = {};
+
+      words.forEach(word => {
+        freq[word] = (freq[word] || 0) + 1;
+      });
+
+      return freq;
+    }
+
+    function cosineSimilarity(vec1, vec2){
+
+      let dotProduct = 0;
+      let magnitude1 = 0;
+      let magnitude2 = 0;
+
+      for(let i = 0; i < vec1.length; i++){
+
+        dotProduct += vec1[i] * vec2[i];
+
+        magnitude1 += vec1[i] * vec1[i];
+
+        magnitude2 += vec2[i] * vec2[i];
+      }
+
+      magnitude1 = Math.sqrt(magnitude1);
+      magnitude2 = Math.sqrt(magnitude2);
+
+      if(magnitude1 === 0 || magnitude2 === 0){
+        return 0;
+      }
+
+      return dotProduct / (magnitude1 * magnitude2);
+    }
+
+    function drawVectors(vec1, vec2, similarity){
+
+  const canvas =
+    document.getElementById("vectorCanvas");
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+
+  // AXES
+
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 1;
+
+  ctx.beginPath();
+  ctx.moveTo(0, centerY);
+  ctx.lineTo(canvas.width, centerY);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(centerX, 0);
+  ctx.lineTo(centerX, canvas.height);
+  ctx.stroke();
+
+  // USE FIRST 2 DIMENSIONS ONLY
+
+  const x1 = (vec1[0] || 0) * 60;
+  const y1 = (vec1[1] || 0) * 60;
+
+  const x2 = (vec2[0] || 0) * 60;
+  const y2 = (vec2[1] || 0) * 60;
+
+  // VECTOR 1
+
+  ctx.strokeStyle = "#00ffe5";
+  ctx.lineWidth = 4;
+
+  ctx.beginPath();
+  ctx.moveTo(centerX, centerY);
+  ctx.lineTo(centerX + x1, centerY - y1);
+  ctx.stroke();
+
+  // VECTOR 2
+
+  ctx.strokeStyle = "#00b7ff";
+
+  ctx.beginPath();
+  ctx.moveTo(centerX, centerY);
+  ctx.lineTo(centerX + x2, centerY - y2);
+  ctx.stroke();
+
+  // THETA
+
+  let thetaRadians =
+    Math.acos(similarity);
+
+  let thetaDegrees =
+    thetaRadians * (180 / Math.PI);
+
+  document.getElementById("thetaText").innerText =
+    "θ = " + thetaDegrees.toFixed(2) + "°";
+
+  // ARC
+
+  ctx.beginPath();
+
+  ctx.strokeStyle = "#22c55e";
+  ctx.lineWidth = 2;
+
+  ctx.arc(
+    centerX,
+    centerY,
+    50,
+    -Math.atan2(y1,x1),
+    -Math.atan2(y2,x2),
+    true
+  );
+
+  ctx.stroke();
+
+}
+
+    function compareSentences(){
+
+      const sentence1 =
+        document.getElementById("sentence1").value;
+
+      const sentence2 =
+        document.getElementById("sentence2").value;
+
+      const words1 = preprocess(sentence1);
+      const words2 = preprocess(sentence2);
+
+      const freq1 = createFrequencyMap(words1);
+      const freq2 = createFrequencyMap(words2);
+
+      const uniqueWords =
+        [...new Set([...words1, ...words2])];
+
+      const vector1 = [];
+      const vector2 = [];
+
+      uniqueWords.forEach(word => {
+
+        vector1.push(freq1[word] || 0);
+        vector2.push(freq2[word] || 0);
+
+      });
+
+      // BUILD TABLE
+
+      const tbody =
+        document.querySelector("#tokenTable tbody");
+
+      tbody.innerHTML = "";
+
+      uniqueWords.forEach((word, index) => {
+
+        const row = `
+          <tr>
+            <td>${word}</td>
+            <td>${vector1[index]}</td>
+            <td>${vector2[index]}</td>
+          </tr>
+        `;
+
+        tbody.innerHTML += row;
+
+      });
+
+      // VECTOR DISPLAY
+
+      document.getElementById("vectorDisplay").innerHTML = `
+        <strong>Sentence 1 Vector:</strong><br>
+        [ ${vector1.join(", ")} ]
+
+        <br><br>
+
+        <strong>Sentence 2 Vector:</strong><br>
+        [ ${vector2.join(", ")} ]
+      `;
+
+      // COSINE
+
+      const similarity =
+        cosineSimilarity(vector1, vector2);
+
+      const similarityPercent =
+        (similarity * 100).toFixed(1);
+
+      document.getElementById("meterFill").style.width =
+        similarityPercent + "%";
+
+      document.getElementById("scoreText").innerText =
+        similarity.toFixed(2);
+
+      let interpretation = "";
+
+      if(similarity > 0.8){
+        interpretation = "Very Similar 🔥";
+      }
+      else if(similarity > 0.5){
+        interpretation = "Somewhat Similar 👍";
+      }
+      else{
+        interpretation = "Not Very Similar ❌";
+      }
+
+      document.getElementById("meaningText").innerText =
+        interpretation;
+
+      drawVectors(vector1, vector2, similarity);
+
+    }
+
+  </script>
+
+</body>
+</html>
